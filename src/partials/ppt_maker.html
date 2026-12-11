@@ -1,0 +1,220 @@
+<section class="hero"><h1>{{ page.h1 }}</h1><p>{{ page.desc }}</p></section>
+<div class="card" style="max-width:940px; margin:0 auto;">
+  <div style="display:grid; gap:14px;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+      <div>
+        <label style="font-weight:700; display:block; margin-bottom:6px;">Topic / Prompt</label>
+        <input id="ppt-topic" class="input" placeholder="e.g. Future of Artificial Intelligence" />
+      </div>
+      <div>
+        <label style="font-weight:700; display:block; margin-bottom:6px;">Visual Theme</label>
+        <select id="ppt-theme" class="input" onchange="renderSlidePreview()">
+          <option value="modern-dark">Midnight Cyber Glow</option>
+          <option value="clean-blue">Executive Royal Blue</option>
+          <option value="emerald">Modern Emerald</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-weight:700; display:block; margin-bottom:6px;">Slide Transition (Real PowerPoint)</label>
+        <select id="ppt-transition" class="input">
+          <option value="fade">Smooth Fade</option>
+          <option value="push">Dynamic Push</option>
+          <option value="wipe">Sleek Wipe</option>
+          <option value="split">Center Split</option>
+          <option value="zoom">Zoom In</option>
+          <option value="none">None</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Image Upload Box with Free Limit + Ad-Unlock -->
+    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; background:#f8fafc; padding:12px 16px; border-radius:12px; border:1px solid var(--border);">
+      <div>
+        <strong style="font-size:0.9rem;">🖼️ Slide Images: <span id="img-count">0</span> / <span id="img-limit">2</span> (Free Limit)</strong>
+        <div id="img-limit-msg" style="font-size:0.78rem; color:var(--muted);">Max 3MB per image. Need more images? Unlock via short ad or Pro key!</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <label class="btn btn-secondary">
+          ➕ Upload Images
+          <input id="ppt-images" type="file" accept="image/*" multiple class="hidden" onchange="loadSlideImages(this)" />
+        </label>
+        <button id="unlock-imgs-btn" onclick="window.DOCMASTER.openAdUnlockModal(unlockMoreImages)" class="btn btn-primary" style="font-size:0.82rem;">
+          🔓 Unlock 15 Images (Ad/Pro)
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <label style="font-weight:700; display:block; margin-bottom:6px;">Slide Content (Click "Auto-Build Pro Deck" or write your own)</label>
+      <textarea id="ppt-body" rows="9" class="input" oninput="renderSlidePreview()" placeholder="Click Auto-Build Pro Deck or leave a blank line between slides..."></textarea>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+      <button onclick="autoBuildProDeck()" class="btn btn-primary">✨ Auto-Build Pro Deck (+ Charts & Table)</button>
+      <button onclick="buildPPT(true)" class="btn btn-secondary">⬇ Download PPTX (Watermarked)</button>
+      <button onclick="window.DOCMASTER.openAdUnlockModal(() => buildPPT(false))" class="btn btn-success">🔓 Watch Ad / Pro — Clean PPTX</button>
+    </div>
+
+    <div id="preview-wrap" class="hidden" style="margin-top:12px;">
+      <strong style="font-size:0.9rem;">Live Slide Preview:</strong>
+      <div id="slide-preview" class="slide-preview-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/vendor/pptxgen.bundle.js" defer></script>
+<script src="/assets/vendor/jszip.min.js" defer></script>
+<script>
+  const THEMES = {
+    "modern-dark": { bg:"0F172A", card:"1E293B", title:"FFFFFF", accent:"38BDF8", body:"CBD5E1" },
+    "clean-blue":  { bg:"F8FAFC", card:"FFFFFF", title:"0F172A", accent:"2563EB", body:"334155" },
+    "emerald":     { bg:"ECFDF5", card:"FFFFFF", title:"064E3B", accent:"059669", body:"065F46" }
+  };
+  let uploadedImgs = [], maxFreeImages = 2;
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const p = new URLSearchParams(location.search);
+    if (p.get("topic")) { document.getElementById("ppt-topic").value = p.get("topic"); autoBuildProDeck(); }
+    if (p.get("trans")) document.getElementById("ppt-transition").value = p.get("trans");
+  });
+
+  function unlockMoreImages() {
+    maxFreeImages = 15;
+    document.getElementById("img-limit").innerText = "15 (Unlocked!)";
+    document.getElementById("img-limit-msg").innerText = "✅ Pro Image Limit Unlocked! You can now upload up to 15 images.";
+    document.getElementById("unlock-imgs-btn").classList.add("hidden");
+  }
+
+  async function loadSlideImages(input) {
+    const selected = Array.from(input.files);
+    if (selected.length > maxFreeImages) {
+      alert(`Free users can attach up to ${maxFreeImages} images. Watch a short ad or enter a Pro key to unlock up to 15 images!`);
+      input.value = "";
+      return;
+    }
+    uploadedImgs = [];
+    for (const f of selected) {
+      if (f.size > 3 * 1024 * 1024) { alert(`${f.name} is over 3MB limit. Please choose a smaller image.`); continue; }
+      const url = await new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(f); });
+      uploadedImgs.push(url);
+    }
+    document.getElementById("img-count").innerText = uploadedImgs.length;
+  }
+
+  function autoBuildProDeck() {
+    const topic = document.getElementById("ppt-topic").value.trim() || "Modern Innovation";
+    document.getElementById("ppt-body").value =
+`Executive Overview of ${topic}
+- Core concept & why ${topic} matters today
+- Key objectives and real-world impact
+- Emerging global opportunities
+
+[STATS] Key Impact Metrics
+- 3.5x | Faster Execution Speed
+- 85% | Higher Efficiency Rate
+- 100% | Scalable Adoption
+
+[CHART] Growth & Performance Breakdown
+- Adoption: 88
+- Efficiency: 92
+- Cost Savings: 76
+- User Satisfaction: 95
+
+[TABLE] Traditional Method vs ${topic}
+- Criteria | Old Approach | With ${topic}
+- Speed | Manual & Slow | Automated & Instant
+- Accuracy | Error-Prone | Consistent & Reliable
+
+Strategic Roadmap & Conclusion
+- Phase 1: Foundation, planning & pilot testing
+- Phase 2: Full rollout, scaling & results`;
+    renderSlidePreview();
+  }
+
+  function parseSections() {
+    return document.getElementById("ppt-body").value.trim().split(/\n\s*\n/).filter(Boolean).map(sec => {
+      const lines = sec.split("\n").map(l => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean);
+      return { heading: lines[0] || "Slide", lines: lines.slice(1) };
+    });
+  }
+
+  function renderSlidePreview() {
+    const sections = parseSections(), wrap = document.getElementById("preview-wrap"), grid = document.getElementById("slide-preview");
+    if (!sections.length) { wrap.classList.add("hidden"); return; }
+    wrap.classList.remove("hidden");
+    const t = THEMES[document.getElementById("ppt-theme").value], topic = document.getElementById("ppt-topic").value.trim() || "Presentation";
+    let html = `<div class="slide-thumb" style="background:#${t.bg}; color:#${t.title}; border-top:4px solid #${t.accent};"><div><small style="color:#${t.accent}; font-weight:700;">TITLE SLIDE</small><div style="font-weight:800; font-size:0.9rem; margin-top:4px;">${topic}</div></div><small style="opacity:0.7;">Slide 1</small></div>`;
+    sections.forEach((s, i) => {
+      html += `<div class="slide-thumb" style="background:#${t.bg}; color:#${t.title}; border-top:4px solid #${t.accent};"><div><div style="font-weight:800; margin-bottom:4px;">${s.heading.replace(/^\[.*?\]\s*/, "")}</div><div style="color:#${t.body}; font-size:0.65rem;">${s.lines.slice(0,3).join(" • ")}</div></div><small style="color:#${t.accent};">Slide ${i+2}</small></div>`;
+    });
+    grid.innerHTML = html;
+  }
+
+  async function injectPptxTransitions(blob, transType) {
+    if (transType === "none") return blob;
+    const map = {
+      fade:  '<p:transition spd="med"><p:fade/></p:transition>',
+      push:  '<p:transition spd="med"><p:push dir="l"/></p:transition>',
+      wipe:  '<p:transition spd="med"><p:wipe dir="l"/></p:transition>',
+      split: '<p:transition spd="med"><p:split orient="horz" dir="out"/></p:transition>',
+      zoom:  '<p:transition spd="med"><p:zoom dir="in"/></p:transition>'
+    };
+    const tag = map[transType] || map.fade, zip = await JSZip.loadAsync(blob);
+    for (const name of Object.keys(zip.files)) {
+      if (/^ppt\/slides\/slide\d+\.xml$/.test(name)) {
+        let xml = await zip.files[name].async("string");
+        if (!xml.includes("<p:transition")) xml = xml.replace("</p:sld>", `${tag}</p:sld>`);
+        zip.file(name, xml);
+      }
+    }
+    return zip.generateAsync({ type: "blob" });
+  }
+
+  async function buildPPT(withWatermark) {
+    const topic = document.getElementById("ppt-topic").value.trim() || "SlideDocPro_Deck";
+    const sections = parseSections();
+    if (!sections.length) return alert("Click 'Auto-Build Pro Deck' or add content first!");
+    const t = THEMES[document.getElementById("ppt-theme").value], pptx = new PptxGenJS();
+    pptx.layout = "LAYOUT_16x9";
+
+    const s1 = pptx.addSlide(); s1.background = { color: t.bg };
+    s1.addShape(pptx.ShapeType.rect, { x:0, y:0, w:10, h:0.16, fill:{color:t.accent} });
+    s1.addText(topic, { x:0.7, y:1.6, w:uploadedImgs.length ? 5.2 : 8.6, h:1.6, fontSize:36, bold:true, color:t.title });
+    s1.addText(withWatermark ? `Generated by ${window.DOCMASTER.WATERMARK_TEXT}` : "Executive Presentation", { x:0.7, y:3.4, w:5.5, h:0.5, fontSize:16, color:t.accent });
+    if (uploadedImgs[0]) s1.addImage({ data: uploadedImgs[0], x:6.2, y:1.1, w:3.3, h:3.3, sizing:{ type:"contain", w:3.3, h:3.3 } });
+
+    sections.forEach((sec, idx) => {
+      const slide = pptx.addSlide(); slide.background = { color: t.bg };
+      slide.addShape(pptx.ShapeType.rect, { x:0, y:0, w:10, h:0.12, fill:{color:t.accent} });
+      const cleanTitle = sec.heading.replace(/^\[(STATS|CHART|TABLE)\]\s*/i, "");
+      slide.addText(cleanTitle, { x:0.6, y:0.35, w:8.8, h:0.7, fontSize:25, bold:true, color:t.title });
+
+      if (sec.heading.startsWith("[STATS]")) {
+        sec.lines.slice(0,3).forEach((line, i) => {
+          const [val, lbl] = line.split("|").map(x => x.trim()), xPos = 0.6 + i * 3.05;
+          slide.addShape(pptx.ShapeType.roundRect, { x:xPos, y:1.6, w:2.8, h:2.6, fill:{color:t.card}, line:{color:t.accent, pt:1.5} });
+          slide.addText(val||"100%", { x:xPos, y:1.9, w:2.8, h:1.0, fontSize:34, bold:true, color:t.accent, align:"center" });
+          slide.addText(lbl||"Metric", { x:xPos+0.15, y:3.0, w:2.5, h:0.9, fontSize:14, color:t.body, align:"center" });
+        });
+      } else if (sec.heading.startsWith("[CHART]")) {
+        const labels = [], values = [];
+        sec.lines.forEach(l => { const [k,v] = l.split(":").map(x=>x.trim()); if (k && !isNaN(Number(v))) { labels.push(k); values.push(Number(v)); } });
+        if (labels.length) slide.addChart(pptx.ChartType.bar, [{ name:topic, labels, values }], { x:0.7, y:1.35, w:8.6, h:3.6, showLegend:false, chartColors:[t.accent], valAxisLabelColor:t.body, catAxisLabelColor:t.body, showValue:true });
+      } else if (sec.heading.startsWith("[TABLE]")) {
+        const rows = sec.lines.map((l, r) => l.split("|").map(c => ({ text:c.trim(), options: r===0 ? {bold:true, fill:t.accent, color:"FFFFFF", fontSize:14} : {fill:t.card, color:t.body, fontSize:13} })));
+        if (rows.length) slide.addTable(rows, { x:0.6, y:1.4, w:8.8, border:{pt:1, color:t.accent}, rowH:0.65 });
+      } else {
+        const imgForSlide = uploadedImgs[(idx + 1) % Math.max(1, uploadedImgs.length)];
+        const hasImg = Boolean(uploadedImgs.length && imgForSlide);
+        const bullets = (sec.lines.length ? sec.lines : [cleanTitle]).map(txt => ({ text:txt, options:{bullet:true, breakLine:true, fontSize:17, color:t.body, paraSpaceAfter:10} }));
+        slide.addText(bullets, { x:0.6, y:1.35, w:hasImg ? 5.2 : 8.6, h:3.7, valign:"top" });
+        if (hasImg) slide.addImage({ data: imgForSlide, x:6.1, y:1.35, w:3.4, h:3.4, sizing:{ type:"contain", w:3.4, h:3.4 } });
+      }
+      if (withWatermark) slide.addText(window.DOCMASTER.WATERMARK_TEXT, { x:7.2, y:5.2, w:2.5, h:0.3, fontSize:10, color:t.accent, align:"right" });
+    });
+
+    const rawBlob = await pptx.write({ outputType: "blob" });
+    const animatedBlob = await injectPptxTransitions(rawBlob, document.getElementById("ppt-transition").value);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(animatedBlob); a.download = `${topic.replace(/[^a-z0-9]/gi, "_")}.pptx`; a.click();
+  }
+</script>

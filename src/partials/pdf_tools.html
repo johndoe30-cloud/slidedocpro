@@ -1,0 +1,39 @@
+<section class="hero"><h1>{{ page.h1 }}</h1><p>{{ page.desc }}</p></section>
+<div class="card" style="max-width:680px; margin:0 auto;">
+  <label class="dropzone" style="display:block;">
+    <strong style="font-size:1.05rem;">📁 Select PDF File(s)</strong>
+    <input id="pdftool-input" type="file" accept=".pdf" {% if page.mode == "merge" %}multiple{% endif %} class="hidden" onchange="document.getElementById('file-count').innerText = `${this.files.length} file(s) selected`" />
+  </label>
+  <p id="file-count" style="margin-top:10px; font-weight:600; color:var(--primary);"></p>
+  {% if page.mode == "split" %}
+  <div style="margin-top:14px;"><label style="font-weight:700; display:block; margin-bottom:6px;">Pages (e.g. 1, 2 or 1-3)</label><input id="split-range" class="input" value="1" /></div>
+  {% elif page.mode == "watermark" %}
+  <div style="margin-top:14px;"><label style="font-weight:700; display:block; margin-bottom:6px;">Watermark Text</label><input id="wm-text" class="input" value="CONFIDENTIAL" /></div>
+  {% endif %}
+  <button onclick="runPdfTool('{{ page.mode }}')" class="btn btn-primary" style="margin-top:16px; width:100%;">⚡ Process & Download PDF</button>
+</div>
+<script src="/assets/vendor/pdf-lib.min.js" defer></script>
+<script>
+  function downloadBytes(bytes, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([bytes], {type:"application/pdf"})); a.download = name; a.click(); }
+  async function runPdfTool(mode) {
+    const files = document.getElementById("pdftool-input").files; if (!files.length) return alert("Select PDF file(s) first.");
+    const { PDFDocument, rgb, degrees, StandardFonts } = PDFLib;
+    if (mode === "merge") {
+      const m = await PDFDocument.create();
+      for (const f of files) { const d = await PDFDocument.load(await f.arrayBuffer()); (await m.copyPages(d, d.getPageIndices())).forEach(p => m.addPage(p)); }
+      downloadBytes(await m.save(), "merged-slidedocpro.pdf");
+    } else if (mode === "split") {
+      const src = await PDFDocument.load(await files[0].arrayBuffer()), out = await PDFDocument.create(), total = src.getPageCount(), idx = [];
+      document.getElementById("split-range").value.trim().split(",").forEach(part => {
+        if (part.includes("-")) { const [s,e] = part.split("-").map(Number); for (let i=s; i<=Math.min(e,total); i++) if (i>=1) idx.push(i-1); }
+        else { const n = Number(part); if (n>=1 && n<=total) idx.push(n-1); }
+      });
+      (await out.copyPages(src, idx.length ? idx : [0])).forEach(p => out.addPage(p));
+      downloadBytes(await out.save(), "extracted-pages.pdf");
+    } else if (mode === "watermark") {
+      const doc = await PDFDocument.load(await files[0].arrayBuffer()), font = await doc.embedFont(StandardFonts.HelveticaBold), txt = document.getElementById("wm-text").value || "WATERMARK";
+      doc.getPages().forEach(p => { const {width, height} = p.getSize(); p.drawText(txt, {x:width*0.2, y:height*0.45, size:42, font, color:rgb(0.75,0.1,0.1), opacity:0.35, rotate:degrees(35)}); });
+      downloadBytes(await doc.save(), "watermarked.pdf");
+    }
+  }
+</script>

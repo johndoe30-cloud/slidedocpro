@@ -1,0 +1,49 @@
+<section class="hero"><h1>{{ page.h1 }}</h1><p>{{ page.desc }}</p></section>
+<div class="card">
+  <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px;">
+    <label class="btn btn-primary">📄 Open PDF File<input type="file" accept=".pdf" class="hidden" onchange="openPdfReader(this)" /></label>
+    <button onclick="prevPage()" class="btn btn-secondary">◀ Prev</button>
+    <span id="page-info" style="font-weight:700; font-size:0.9rem;">Page 0 / 0</span>
+    <button onclick="nextPage()" class="btn btn-secondary">Next ▶</button>
+    <button onclick="toggleHighlight()" class="btn btn-secondary">🖍️ Highlight / Sign</button>
+    <button onclick="saveAnnotatedPage()" class="btn btn-success">⬇ Save Page as PDF</button>
+  </div>
+  <div style="position:relative; overflow:auto; border:1px solid var(--border); border-radius:12px; background:#e2e8f0; min-height:360px; text-align:center; padding:12px;">
+    <div style="position:relative; display:inline-block;">
+      <canvas id="pdf-render-canvas" style="background:#fff; box-shadow:0 4px 12px rgba(0,0,0,0.1);"></canvas>
+      <div style="position:absolute; top:0; left:0;"><canvas id="pdf-draw-canvas"></canvas></div>
+    </div>
+  </div>
+</div>
+<script src="/assets/vendor/pdf.min.js" defer></script>
+<script src="/assets/vendor/fabric.min.js" defer></script>
+<script src="/assets/vendor/jspdf.umd.min.js" defer></script>
+<script>
+  let pdfDoc = null, currentPage = 1, pdfOverlay = null;
+  async function openPdfReader(input) {
+    if (!input.files.length) return;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "/assets/vendor/pdf.worker.min.js";
+    pdfDoc = await pdfjsLib.getDocument({ data: await input.files[0].arrayBuffer() }).promise;
+    currentPage = 1; renderPdfPage();
+  }
+  async function renderPdfPage() {
+    if (!pdfDoc) return;
+    const page = await pdfDoc.getPage(currentPage), vp = page.getViewport({ scale: 1.4 });
+    const c = document.getElementById("pdf-render-canvas"); c.width = vp.width; c.height = vp.height;
+    await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+    if (pdfOverlay) pdfOverlay.dispose();
+    const dc = document.getElementById("pdf-draw-canvas"); dc.width = vp.width; dc.height = vp.height;
+    pdfOverlay = new fabric.Canvas("pdf-draw-canvas", { width: vp.width, height: vp.height, isDrawingMode: false });
+    document.getElementById("page-info").innerText = `Page ${currentPage} / ${pdfDoc.numPages}`;
+  }
+  function prevPage() { if (pdfDoc && currentPage > 1) { currentPage--; renderPdfPage(); } }
+  function nextPage() { if (pdfDoc && currentPage < pdfDoc.numPages) { currentPage++; renderPdfPage(); } }
+  function toggleHighlight() { if (pdfOverlay) { pdfOverlay.isDrawingMode = !pdfOverlay.isDrawingMode; pdfOverlay.freeDrawingBrush.color = "rgba(250, 204, 21, 0.45)"; pdfOverlay.freeDrawingBrush.width = 18; } }
+  function saveAnnotatedPage() {
+    const base = document.getElementById("pdf-render-canvas"); if (!base.width) return;
+    const m = document.createElement("canvas"); m.width = base.width; m.height = base.height;
+    const ctx = m.getContext("2d"); ctx.drawImage(base, 0, 0); if (pdfOverlay) ctx.drawImage(pdfOverlay.lowerCanvasEl, 0, 0);
+    const { jsPDF } = window.jspdf, pdf = new jsPDF({ orientation: m.width > m.height ? "l" : "p", unit: "px", format: [m.width, m.height] });
+    pdf.addImage(m.toDataURL("image/png"), "PNG", 0, 0, m.width, m.height); pdf.save(`annotated-page-${currentPage}.pdf`);
+  }
+</script>

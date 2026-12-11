@@ -1,0 +1,15 @@
+<section class="hero"><h1>{{ page.h1 }}</h1><p>{{ page.desc }}</p></section>
+<div class="card" style="max-width:560px; margin:0 auto;">
+  <label style="font-weight:700; display:block; margin-bottom:6px;">Enter URL, Text, or WiFi String</label>
+  <input id="qr-input" class="input" placeholder="https://example.com OR WIFI:T:WPA;S:MyWifi;P:12345678;;" />
+  <button onclick="makeQR()" class="btn btn-primary" style="margin-top:12px; width:100%;">Generate QR Code</button>
+  <div id="qr-out" style="margin:20px auto 0; display:flex; justify-content:center;"></div>
+</div>
+<script src="/assets/vendor/qrcode.min.js" defer></script>
+<script>
+  function makeQR() {
+    const val = document.getElementById("qr-input").value.trim(); if (!val) return;
+    const box = document.getElementById("qr-out"); box.innerHTML = "";
+    new QRCode(box, { text: val, width: 220, height: 220 });
+  }
+</script>

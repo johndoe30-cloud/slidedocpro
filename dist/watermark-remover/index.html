@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remove Watermarks, Logos & Objects from Images Online Free</title>
+  <meta name="description" content="Brush over any watermark, logo, or unwanted object in photos and screenshots to erase it cleanly using OpenCV WebAssembly." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://slidedocpro.pages.dev/watermark-remover/" />
+  <meta property="og:title" content="Remove Watermarks, Logos & Objects from Images Online Free" />
+  <meta property="og:description" content="Brush over any watermark, logo, or unwanted object in photos and screenshots to erase it cleanly using OpenCV WebAssembly." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://slidedocpro.pages.dev/watermark-remover/" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Image Watermark & Object Remover (OpenCV)",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Brush over any watermark, logo, or unwanted object in photos and screenshots to erase it cleanly using OpenCV WebAssembly."
+  }
+  </script>
+  
+  <script>
+    window.SITE_WORKER_API = "https://slidedocpro-api.mughalshahroz081.workers.dev/api/health";
+    window.SITE_WATERMARK = "SlideDocPro.com";
+  </script>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">SlideDocPro<span></span></a>
+      <nav class="nav-links">
+        <a href="/qr-code-scanner/">WiFi QR Scanner</a>
+        <a href="/watermark-remover/">Remove Watermark</a>
+        <a href="/ai-ppt-generator/">Prompt to PPTX</a>
+        <a href="/pdf-reader-editor/">PDF Reader</a>
+        <a href="/pdf-to-word/">All Converters</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <div class="ad-slot">Advertisement Space (AdSense Ready)</div>
+    <section class="hero"><h1>Free Image Watermark & Object Remover (OpenCV)</h1><p>Brush over any watermark, logo, or unwanted object in photos and screenshots to erase it cleanly using OpenCV WebAssembly.</p></section>
+<div class="card" style="max-width:860px; margin:0 auto;">
+  <div id="cv-status" style="font-size:0.85rem; color:var(--primary); font-weight:700; margin-bottom:10px;">⏳ Loading OpenCV WebAssembly engine...</div>
+  <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px;">
+    <label class="btn btn-primary">📁 Upload Image / Screenshot<input type="file" accept="image/*" class="hidden" onchange="loadEraserImage(this)" /></label>
+    <label style="font-size:0.85rem; font-weight:600;">Brush: <input id="brush-size" type="range" min="6" max="60" value="22" oninput="updateBrush(this.value)" /></label>
+    <button onclick="clearMask()" class="btn btn-secondary">Clear Brush</button>
+    <button id="erase-btn" onclick="runOpenCVErase()" class="btn btn-success" disabled>✨ Erase Marked Area</button>
+  </div>
+  <div style="position:relative; display:inline-block; max-width:100%; overflow:auto; border:1px solid var(--border); border-radius:12px; background:#f1f5f9;">
+    <canvas id="bg-photo-canvas" style="display:block; max-width:100%;"></canvas>
+    <div style="position:absolute; top:0; left:0;"><canvas id="mask-fabric-canvas"></canvas></div>
+  </div>
+  <div id="eraser-output" class="hidden" style="margin-top:20px; border-top:1px solid var(--border); padding-top:16px;">
+    <h3 style="font-weight:700; margin-bottom:10px;">Cleaned Result:</h3>
+    <canvas id="result-canvas" style="max-width:100%; border-radius:12px; border:1px solid var(--border);"></canvas>
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+      <button onclick="downloadCleaned(true)" class="btn btn-secondary">⬇ Download Free (With Watermark)</button>
+      <button onclick="window.DOCMASTER.openAdUnlockModal(() => downloadCleaned(false))" class="btn btn-primary">🔓 Watch Ad / Pro Key — Clean Download</button>
+    </div>
+  </div>
+</div>
+<script src="/assets/vendor/fabric.min.js" defer></script>
+<script src="/assets/vendor/opencv.js" defer></script>
+<script>
+  let fCanvas = null, origImg = new Image(), cvReady = false;
+  const waitCV = setInterval(() => { if (typeof cv !== "undefined" && cv.Mat) { cvReady = true; document.getElementById("cv-status").innerText = "✅ OpenCV Engine Ready"; clearInterval(waitCV); } }, 300);
+  function loadEraserImage(input) {
+    if (!input.files.length) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      origImg.onload = () => {
+        const scale = Math.min(origImg.naturalWidth, 780) / origImg.naturalWidth;
+        const dispW = Math.round(origImg.naturalWidth * scale), dispH = Math.round(origImg.naturalHeight * scale);
+        const bg = document.getElementById("bg-photo-canvas"); bg.width = dispW; bg.height = dispH;
+        bg.getContext("2d").drawImage(origImg, 0, 0, dispW, dispH);
+        if (fCanvas) fCanvas.dispose();
+        const mc = document.getElementById("mask-fabric-canvas"); mc.width = dispW; mc.height = dispH;
+        fCanvas = new fabric.Canvas("mask-fabric-canvas", { isDrawingMode: true, width: dispW, height: dispH });
+        fCanvas.freeDrawingBrush.color = "rgba(239, 68, 68, 0.65)";
+        fCanvas.freeDrawingBrush.width = Number(document.getElementById("brush-size").value);
+        document.getElementById("erase-btn").disabled = false;
+        document.getElementById("eraser-output").classList.add("hidden");
+      };
+      origImg.src = e.target.result;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+  function updateBrush(val) { if (fCanvas) fCanvas.freeDrawingBrush.width = Number(val); }
+  function clearMask() { if (fCanvas) fCanvas.clear(); }
+  function runOpenCVErase() {
+    if (!cvReady || !fCanvas) return alert("Wait 1 second for OpenCV to load.");
+    const w = origImg.naturalWidth, h = origImg.naturalHeight;
+    const srcC = document.createElement("canvas"); srcC.width = w; srcC.height = h; srcC.getContext("2d").drawImage(origImg, 0, 0, w, h);
+    const maskC = document.createElement("canvas"); maskC.width = w; maskC.height = h;
+    const mCtx = maskC.getContext("2d"); mCtx.fillStyle = "#000000"; mCtx.fillRect(0, 0, w, h); mCtx.drawImage(fCanvas.lowerCanvasEl, 0, 0, w, h);
+    const imgData = mCtx.getImageData(0, 0, w, h);
+    for (let i = 0; i < imgData.data.length; i += 4) { const val = (imgData.data[i] > 30 || imgData.data[i+1] > 30) ? 255 : 0; imgData.data[i] = imgData.data[i+1] = imgData.data[i+2] = val; imgData.data[i+3] = 255; }
+    mCtx.putImageData(imgData, 0, 0);
+    let srcRgba, srcRgb, maskRgba, maskGray, dst;
+    try {
+      srcRgba = cv.imread(srcC); srcRgb = new cv.Mat(); cv.cvtColor(srcRgba, srcRgb, cv.COLOR_RGBA2RGB);
+      maskRgba = cv.imread(maskC); maskGray = new cv.Mat(); cv.cvtColor(maskRgba, maskGray, cv.COLOR_RGBA2GRAY);
+      cv.threshold(maskGray, maskGray, 25, 255, cv.THRESH_BINARY);
+      dst = new cv.Mat(); cv.inpaint(srcRgb, maskGray, dst, 6, cv.INPAINT_TELEA);
+      cv.imshow("result-canvas", dst);
+      document.getElementById("eraser-output").classList.remove("hidden");
+    } finally { [srcRgba, srcRgb, maskRgba, maskGray, dst].forEach(m => m && m.delete()); }
+  }
+  function downloadCleaned(withWatermark) {
+    const out = document.getElementById("result-canvas"), exportC = document.createElement("canvas");
+    exportC.width = out.width; exportC.height = out.height;
+    const ctx = exportC.getContext("2d"); ctx.drawImage(out, 0, 0);
+    if (withWatermark) {
+      const fs = Math.max(16, Math.round(exportC.width * 0.03)); ctx.font = `bold ${fs}px sans-serif`;
+      ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.strokeStyle = "rgba(15,23,42,0.75)"; ctx.lineWidth = 3;
+      const txt = window.DOCMASTER.WATERMARK_TEXT, x = exportC.width - ctx.measureText(txt).width - 20, y = exportC.height - 20;
+      ctx.strokeText(txt, x, y); ctx.fillText(txt, x, y);
+    }
+    const a = document.createElement("a"); a.download = withWatermark ? "cleaned-watermarked.png" : "cleaned-pro.png"; a.href = exportC.toDataURL("image/png"); a.click();
+  }
+</script>
+    
+    <section style="margin-top:44px;">
+      <h2 style="font-size:1.25rem; font-weight:800; margin-bottom:14px;">Explore More Free Tools</h2>
+      <div class="grid">
+        
+        
+        <a href="/ai-ppt-generator/" class="tool-card">
+          <span class="badge">Presentation</span>
+          <h2>Pro PPTX Slide Generator</h2>
+          <p>Create real editable PowerPoint (.pptx) decks with charts, stat cards, tables, custom...</p>
+        </a>
+        
+        
+        
+        <a href="/word-generator/" class="tool-card">
+          <span class="badge">Docs Converter</span>
+          <h2>Word (.docx) Generator</h2>
+          <p>Write or paste formatted content with headings and bullet points and export a clean s...</p>
+        </a>
+        
+        
+        
+        <a href="/excel-generator/" class="tool-card">
+          <span class="badge">Docs Converter</span>
+          <h2>Excel (.xlsx) Generator</h2>
+          <p>Enter or paste rows and columns directly in your browser and export an auto-formatted...</p>
+        </a>
+        
+        
+        
+        <a href="/pdf-generator/" class="tool-card">
+          <span class="badge">PDF Suite</span>
+          <h2>PDF Document Generator</h2>
+          <p>Type or paste any text and generate a clean, numbered, professionally formatted PDF f...</p>
+        </a>
+        
+        
+      </div>
+    </section>
+    
+    
+  </main>
+  <div id="ad-unlock-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="font-size:1.2rem; font-weight:800; margin-bottom:8px;">Unlock Clean Export (No Watermark)</h3>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">Watch a short rewarded ad OR enter your Pro Key to download without SlideDocPro.com watermark.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button id="watch-ad-btn" onclick="triggerRewardedAdFlow()" class="btn btn-primary">▶ Watch Short Ad to Unlock Free</button>
+        <div style="text-align:center; font-size:0.8rem; color:var(--muted);">— OR —</div>
+        <input id="pro-key-input" type="text" class="input" placeholder="Enter Pro License Key" />
+        <button onclick="unlockWithProKey()" class="btn btn-success">Verify Pro Key & Download</button>
+        <button onclick="document.getElementById('ad-unlock-modal').classList.add('hidden')" class="btn btn-secondary">Cancel</button>
+      </div>
+      <p id="unlock-status" style="margin-top:10px; font-size:0.85rem; color:#dc2626;"></p>
+    </div>
+  </div>
+  <footer>
+    <div class="container footer-flex">
+      <p>© 2026 SlideDocPro — Free Browser-Based Document, Slide, Image & QR Studio.</p>
+      <div class="footer-links">
+        <a href="/about/">About</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a><a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/js/app-core.js"></script>
+  <script>
+    async function triggerRewardedAdFlow() {
+      const btn = document.getElementById("watch-ad-btn"), status = document.getElementById("unlock-status");
+      status.innerText = ""; btn.disabled = true;
+      let sec = 5;
+      const timer = setInterval(async () => {
+        btn.innerText = `Verifying Ad (${sec}s)...`; sec--;
+        if (sec < 0) {
+          clearInterval(timer);
+          try {
+            await window.DOCMASTER.requestUnlock({ adSessionId: "ad_" + Date.now() });
+            const ok = await window.DOCMASTER.verifyCleanExport();
+            document.getElementById("ad-unlock-modal").classList.add("hidden");
+            if (ok && window._pendingCleanExport) window._pendingCleanExport();
+          } catch (e) { status.innerText = e.message; }
+          finally { btn.disabled = false; btn.innerText = "▶ Watch Short Ad to Unlock Free"; }
+        }
+      }, 1000);
+    }
+    async function unlockWithProKey() {
+      const key = document.getElementById("pro-key-input").value.trim(), status = document.getElementById("unlock-status");
+      try {
+        await window.DOCMASTER.requestUnlock({ proKey: key });
+        const ok = await window.DOCMASTER.verifyCleanExport();
+        document.getElementById("ad-unlock-modal").classList.add("hidden");
+        if (ok && window._pendingCleanExport) window._pendingCleanExport();
+      } catch (e) { status.innerText = e.message; }
+    }
+  </script>
+</body>
+</html>

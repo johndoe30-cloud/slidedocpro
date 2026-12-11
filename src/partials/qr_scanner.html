@@ -1,0 +1,64 @@
+<section class="hero"><h1>{{ page.h1 }}</h1><p>{{ page.desc }}</p></section>
+<div class="card" style="max-width:680px; margin:0 auto;">
+  <div id="reader" style="background:#0f172a; color:#94a3b8; border-radius:12px; min-height:260px; display:flex; align-items:center; justify-content:center; overflow:hidden; text-align:center; padding:16px;">Click "Start Fast Camera" or upload any QR screenshot below</div>
+  <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:16px;">
+    <button id="start-btn" onclick="startFastScan()" class="btn btn-primary">⚡ Start Fast Camera</button>
+    <button id="stop-btn" onclick="stopFastScan()" class="btn btn-secondary hidden">Stop Camera</button>
+    <label class="btn btn-secondary">🖼️ Upload QR Screenshot<input type="file" accept="image/*" class="hidden" onchange="scanUploadedFile(this)" /></label>
+  </div>
+  <div id="std-result" class="hidden" style="margin-top:20px; padding:16px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;"><strong style="color:#065f46; font-size:0.85rem;">DECODED QR CONTENT</strong><button onclick="copyEl('std-text')" class="btn btn-success" style="padding:5px 12px; font-size:0.78rem;">Copy</button></div>
+    <p id="std-text" style="margin-top:8px; font-family:monospace; word-break:break-all;"></p>
+  </div>
+  <div id="wifi-result" class="hidden" style="margin-top:20px; padding:18px; background:#eef2ff; border:2px solid #818cf8; border-radius:14px;">
+    <strong style="color:#3730a3; display:block; margin-bottom:12px; font-size:1.05rem;">📶 WiFi QR Detected — Real Password Revealed!</strong>
+    <div style="display:grid; gap:10px;">
+      <div style="background:#fff; padding:10px 14px; border-radius:10px;"><small style="color:var(--muted);">Network Name (SSID)</small><div id="wifi-ssid" style="font-weight:700;"></div></div>
+      <div style="background:#fff; padding:10px 14px; border-radius:10px;"><small style="color:var(--muted);">Security</small><div id="wifi-sec" style="font-weight:700;"></div></div>
+      <div style="background:#fff; padding:12px 14px; border-radius:10px; border:2px solid var(--primary); display:flex; justify-content:space-between; align-items:center;">
+        <div><small style="color:var(--primary); font-weight:700;">REAL WIFI PASSWORD</small><div id="wifi-pass" style="font-family:monospace; font-size:1.15rem; font-weight:800;"></div></div>
+        <button onclick="copyEl('wifi-pass')" class="btn btn-primary" style="padding:7px 14px;">Copy Password</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/assets/vendor/html5-qrcode.min.js" defer></script>
+<script>
+  let qrScanner = null;
+  const unescapeWifi = v => v ? v.replace(/\\([\\;,:])/g, "$1") : "";
+  function parseWifiQR(raw) {
+    const body = raw.slice(5);
+    const get = k => { const m = body.match(new RegExp(`(?:^|;)${k}:((?:\\\\.|[^;])*)`)); return m ? unescapeWifi(m[1]) : ""; };
+    return { type: get("T") || "Open", ssid: get("S") || "Hidden", password: get("P") || "(No Password)" };
+  }
+  function handleDecoded(text) {
+    if (text.toUpperCase().startsWith("WIFI:")) {
+      const w = parseWifiQR(text);
+      document.getElementById("wifi-ssid").innerText = w.ssid;
+      document.getElementById("wifi-sec").innerText = w.type;
+      document.getElementById("wifi-pass").innerText = w.password;
+      document.getElementById("wifi-result").classList.remove("hidden");
+      document.getElementById("std-result").classList.add("hidden");
+    } else {
+      document.getElementById("std-text").innerText = text;
+      document.getElementById("std-result").classList.remove("hidden");
+      document.getElementById("wifi-result").classList.add("hidden");
+    }
+    stopFastScan();
+  }
+  function startFastScan() {
+    if (!qrScanner) qrScanner = new Html5Qrcode("reader", { experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
+    document.getElementById("start-btn").classList.add("hidden");
+    document.getElementById("stop-btn").classList.remove("hidden");
+    qrScanner.start({ facingMode: "environment" }, { fps: 30, qrbox: 240 }, handleDecoded).catch(err => alert("Camera error: " + err));
+  }
+  function stopFastScan() {
+    if (qrScanner && qrScanner.isScanning) qrScanner.stop().then(() => { document.getElementById("start-btn").classList.remove("hidden"); document.getElementById("stop-btn").classList.add("hidden"); });
+  }
+  function scanUploadedFile(input) {
+    if (!input.files.length) return;
+    if (!qrScanner) qrScanner = new Html5Qrcode("reader", { experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
+    qrScanner.scanFile(input.files[0], true).then(handleDecoded).catch(() => alert("No QR code detected."));
+  }
+  function copyEl(id) { navigator.clipboard.writeText(document.getElementById(id).innerText); alert("Copied!"); }
+</script>

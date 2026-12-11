@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service — SlideDocPro</title>
+  <meta name="description" content="Terms and fair use rules for SlideDocPro online tools." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://slidedocpro.pages.dev/terms/" />
+  <meta property="og:title" content="Terms of Service — SlideDocPro" />
+  <meta property="og:description" content="Terms and fair use rules for SlideDocPro online tools." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://slidedocpro.pages.dev/terms/" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Terms of Service",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Terms and fair use rules for SlideDocPro online tools."
+  }
+  </script>
+  
+  <script>
+    window.SITE_WORKER_API = "https://slidedocpro-api.mughalshahroz081.workers.dev/api/health";
+    window.SITE_WATERMARK = "SlideDocPro.com";
+  </script>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">SlideDocPro<span></span></a>
+      <nav class="nav-links">
+        <a href="/qr-code-scanner/">WiFi QR Scanner</a>
+        <a href="/watermark-remover/">Remove Watermark</a>
+        <a href="/ai-ppt-generator/">Prompt to PPTX</a>
+        <a href="/pdf-reader-editor/">PDF Reader</a>
+        <a href="/pdf-to-word/">All Converters</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <div class="ad-slot">Advertisement Space (AdSense Ready)</div>
+    <section class="hero"><h1>Terms of Service</h1><p>Terms and fair use rules for SlideDocPro online tools.</p></section>
+<div class="card" style="max-width:800px; margin:0 auto;">
+  
+    <p>All tools on SlideDocPro are provided as-is for lawful personal, educational, and business use. Do not process copyrighted material without permission.</p>
+  
+</div>
+    
+    <section style="margin-top:44px;">
+      <h2 style="font-size:1.25rem; font-weight:800; margin-bottom:14px;">Explore More Free Tools</h2>
+      <div class="grid">
+        
+        
+        <a href="/ai-ppt-generator/" class="tool-card">
+          <span class="badge">Presentation</span>
+          <h2>Pro PPTX Slide Generator</h2>
+          <p>Create real editable PowerPoint (.pptx) decks with charts, stat cards, tables, custom...</p>
+        </a>
+        
+        
+        
+        <a href="/word-generator/" class="tool-card">
+          <span class="badge">Docs Converter</span>
+          <h2>Word (.docx) Generator</h2>
+          <p>Write or paste formatted content with headings and bullet points and export a clean s...</p>
+        </a>
+        
+        
+        
+        <a href="/excel-generator/" class="tool-card">
+          <span class="badge">Docs Converter</span>
+          <h2>Excel (.xlsx) Generator</h2>
+          <p>Enter or paste rows and columns directly in your browser and export an auto-formatted...</p>
+        </a>
+        
+        
+        
+        <a href="/pdf-generator/" class="tool-card">
+          <span class="badge">PDF Suite</span>
+          <h2>PDF Document Generator</h2>
+          <p>Type or paste any text and generate a clean, numbered, professionally formatted PDF f...</p>
+        </a>
+        
+        
+      </div>
+    </section>
+    
+    
+  </main>
+  <div id="ad-unlock-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="font-size:1.2rem; font-weight:800; margin-bottom:8px;">Unlock Clean Export (No Watermark)</h3>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">Watch a short rewarded ad OR enter your Pro Key to download without SlideDocPro.com watermark.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button id="watch-ad-btn" onclick="triggerRewardedAdFlow()" class="btn btn-primary">▶ Watch Short Ad to Unlock Free</button>
+        <div style="text-align:center; font-size:0.8rem; color:var(--muted);">— OR —</div>
+        <input id="pro-key-input" type="text" class="input" placeholder="Enter Pro License Key" />
+        <button onclick="unlockWithProKey()" class="btn btn-success">Verify Pro Key & Download</button>
+        <button onclick="document.getElementById('ad-unlock-modal').classList.add('hidden')" class="btn btn-secondary">Cancel</button>
+      </div>
+      <p id="unlock-status" style="margin-top:10px; font-size:0.85rem; color:#dc2626;"></p>
+    </div>
+  </div>
+  <footer>
+    <div class="container footer-flex">
+      <p>© 2026 SlideDocPro — Free Browser-Based Document, Slide, Image & QR Studio.</p>
+      <div class="footer-links">
+        <a href="/about/">About</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a><a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/js/app-core.js"></script>
+  <script>
+    async function triggerRewardedAdFlow() {
+      const btn = document.getElementById("watch-ad-btn"), status = document.getElementById("unlock-status");
+      status.innerText = ""; btn.disabled = true;
+      let sec = 5;
+      const timer = setInterval(async () => {
+        btn.innerText = `Verifying Ad (${sec}s)...`; sec--;
+        if (sec < 0) {
+          clearInterval(timer);
+          try {
+            await window.DOCMASTER.requestUnlock({ adSessionId: "ad_" + Date.now() });
+            const ok = await window.DOCMASTER.verifyCleanExport();
+            document.getElementById("ad-unlock-modal").classList.add("hidden");
+            if (ok && window._pendingCleanExport) window._pendingCleanExport();
+          } catch (e) { status.innerText = e.message; }
+          finally { btn.disabled = false; btn.innerText = "▶ Watch Short Ad to Unlock Free"; }
+        }
+      }, 1000);
+    }
+    async function unlockWithProKey() {
+      const key = document.getElementById("pro-key-input").value.trim(), status = document.getElementById("unlock-status");
+      try {
+        await window.DOCMASTER.requestUnlock({ proKey: key });
+        const ok = await window.DOCMASTER.verifyCleanExport();
+        document.getElementById("ad-unlock-modal").classList.add("hidden");
+        if (ok && window._pendingCleanExport) window._pendingCleanExport();
+      } catch (e) { status.innerText = e.message; }
+    }
+  </script>
+</body>
+</html>

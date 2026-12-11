@@ -1,0 +1,22 @@
+<section class="hero">
+  <h1>{{ page.h1 }}</h1>
+  <p>{{ page.desc }}</p>
+  <div style="max-width:460px; margin:18px auto 0;">
+    <input id="tool-search" type="search" class="input" placeholder="🔍 Search tools (WiFi QR, PDF to Word, Watermark, PPTX)..." oninput="filterTools(this.value)" />
+  </div>
+</section>
+<section id="tools-grid" class="grid">
+  {% for t in tools %}
+  <a href="/{{ t.slug }}/" class="tool-card" data-search="{{ (t.name + ' ' + t.category + ' ' + t.desc)|lower }}">
+    <span class="badge">{{ t.category }}</span>
+    <h2>{{ t.name }}</h2>
+    <p>{{ t.desc }}</p>
+  </a>
+  {% endfor %}
+</section>
+<script>
+  function filterTools(q) {
+    const query = q.trim().toLowerCase();
+    document.querySelectorAll("#tools-grid .tool-card").forEach(c => c.classList.toggle("hidden", !c.dataset.search.includes(query)));
+  }
+</script>

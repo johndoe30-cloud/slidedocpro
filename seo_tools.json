@@ -1,0 +1,200 @@
+{
+  "site": {
+    "name": "SlideDocPro",
+    "domain": "https://slidedocpro.pages.dev",
+    "worker_api": "https://slidedocpro-api.mughalshahroz081.workers.dev/api/health",
+    "email": "johndoe3009200910@gmail.com",
+    "watermark_text": "SlideDocPro.com"
+  },
+  "tools": [
+    {
+      "slug": "ai-ppt-generator", "category": "Presentation", "partial": "ppt_maker.html",
+      "name": "Pro PPTX Slide Generator",
+      "h1": "Free Pro PPTX Slide Generator (Charts, Tables & Animations)",
+      "title": "Free PPTX Presentation Maker Online — Charts, Images & Transitions",
+      "desc": "Create real editable PowerPoint (.pptx) decks with charts, stat cards, tables, custom images, and slide transitions in seconds.",
+      "faqs": [
+        ["Are transitions and charts editable in PowerPoint?", "Yes! Every slide, chart, table, and transition opens cleanly in Microsoft PowerPoint and Google Slides."],
+        ["How many images can I add to slides?", "Free users can upload up to 2 images per deck, or watch a short ad / enter a Pro key for up to 15 images."]
+      ]
+    },
+    {
+      "slug": "word-generator", "category": "Docs Converter", "partial": "doc_converter.html", "mode": "word-gen", "accept": ".txt,.docx",
+      "name": "Word (.docx) Generator",
+      "h1": "Free Online Word (.docx) Document Generator & Editor",
+      "title": "Create & Download Word (.docx) Files Online Free — SlideDocPro",
+      "desc": "Write or paste formatted content with headings and bullet points and export a clean styled Microsoft Word (.docx) document.",
+      "faqs": []
+    },
+    {
+      "slug": "excel-generator", "category": "Docs Converter", "partial": "doc_converter.html", "mode": "excel-gen", "accept": ".csv,.txt",
+      "name": "Excel (.xlsx) Generator",
+      "h1": "Free Online Excel (.xlsx) Spreadsheet Generator & Editor",
+      "title": "Create & Export Excel (.xlsx) Spreadsheets Online Free — SlideDocPro",
+      "desc": "Enter or paste rows and columns directly in your browser and export an auto-formatted Excel (.xlsx) spreadsheet.",
+      "faqs": []
+    },
+    {
+      "slug": "pdf-generator", "category": "PDF Suite", "partial": "doc_converter.html", "mode": "pdf-gen", "accept": ".txt",
+      "name": "PDF Document Generator",
+      "h1": "Free Online PDF Document Maker & Formatter",
+      "title": "Create Branded PDF Documents Online Free — SlideDocPro",
+      "desc": "Type or paste any text and generate a clean, numbered, professionally formatted PDF file instantaneously.",
+      "faqs": []
+    },
+    {
+      "slug": "qr-code-scanner", "category": "QR & WiFi", "partial": "qr_scanner.html",
+      "name": "QR & WiFi Password Scanner",
+      "h1": "Ultra-Fast QR Code Scanner & WiFi Password Extractor",
+      "title": "Free Online QR Code Scanner — Reveal WiFi QR Passwords Instantly",
+      "desc": "Scan QR codes at 60fps via camera or screenshot. Extract real WiFi QR passwords and SSIDs privately in your browser.",
+      "faqs": [
+        ["How do I see the real WiFi password from a QR code?", "Scan or upload a screenshot of any WiFi QR code to reveal the network name and real password instantly."]
+      ]
+    },
+    {
+      "slug": "qr-code-generator", "category": "QR & WiFi", "partial": "qr_generator.html",
+      "name": "QR Code Generator",
+      "h1": "Free QR Code Generator (WiFi, Link & Text)",
+      "title": "Free Custom QR Code Generator Online — WiFi & URL QR Maker",
+      "desc": "Create high-resolution PNG QR codes for WiFi networks, links, and text instantaneously.",
+      "faqs": []
+    },
+    {
+      "slug": "watermark-remover", "category": "Image Studio", "partial": "watermark_eraser.html",
+      "name": "Watermark & Object Remover",
+      "h1": "Free Image Watermark & Object Remover (OpenCV)",
+      "title": "Remove Watermarks, Logos & Objects from Images Online Free",
+      "desc": "Brush over any watermark, logo, or unwanted object in photos and screenshots to erase it cleanly using OpenCV WebAssembly.",
+      "faqs": []
+    },
+    {
+      "slug": "image-editor", "category": "Image Studio", "partial": "image_editor.html",
+      "name": "Screenshot & Image Editor",
+      "h1": "Online Screenshot Editor, Blur & Image Converter",
+      "title": "Free Screenshot & Image Editor — Blur, Text, Draw, PNG/JPG/WebP",
+      "desc": "Edit screenshots, hide sensitive info, add text, rotate, and convert between PNG, JPG, and WebP instantly.",
+      "faqs": []
+    },
+    {
+      "slug": "pptx-to-pdf", "category": "Presentation", "partial": "doc_converter.html", "mode": "pptx-to-pdf", "accept": ".pptx",
+      "name": "PPTX to PDF", "h1": "PowerPoint (.pptx) to PDF Converter",
+      "title": "PPTX to PDF Converter Free Online — Fast PowerPoint Export",
+      "desc": "Convert PowerPoint .pptx presentation slides into clean formatted PDF documents directly in your browser.", "faqs": []
+    },
+    {
+      "slug": "pdf-reader-editor", "category": "PDF Suite", "partial": "pdf_reader.html",
+      "name": "PDF Reader & Annotator", "h1": "Fast Online PDF Reader, Highlighter & Signer",
+      "title": "Free Online PDF Reader & Editor — Open Large PDFs Instantly",
+      "desc": "Read, highlight, draw, and export large PDF files directly in your browser with zero upload delay.", "faqs": []
+    },
+    {
+      "slug": "merge-pdf", "category": "PDF Suite", "partial": "pdf_tools.html", "mode": "merge",
+      "name": "Merge PDF", "h1": "Merge Multiple PDF Files into One Free",
+      "title": "Merge PDF Online Free — Combine PDF Files Fast",
+      "desc": "Combine 2 or more PDF documents into one clean PDF file in seconds.", "faqs": []
+    },
+    {
+      "slug": "split-pdf", "category": "PDF Suite", "partial": "pdf_tools.html", "mode": "split",
+      "name": "Split PDF", "h1": "Split & Extract PDF Pages Online Free",
+      "title": "Split PDF Online Free — Extract Specific PDF Pages",
+      "desc": "Extract specific page numbers or ranges from any PDF privately in your browser.", "faqs": []
+    },
+    {
+      "slug": "watermark-pdf", "category": "PDF Suite", "partial": "pdf_tools.html", "mode": "watermark",
+      "name": "Watermark PDF", "h1": "Add Custom Text Watermark to PDF Free",
+      "title": "Add Watermark to PDF Online Free — Custom Text Stamp",
+      "desc": "Stamp custom brand or confidential watermarks across every page of your PDF.", "faqs": []
+    },
+    {
+      "slug": "pdf-to-word", "category": "Docs Converter", "partial": "doc_converter.html", "mode": "pdf-to-word", "accept": ".pdf",
+      "name": "PDF to Word (.docx)", "h1": "Free PDF to Word (.docx) Converter",
+      "title": "PDF to Word Converter Free Online — Convert PDF to Editable DOCX",
+      "desc": "Convert PDF files into editable, paragraph-formatted Microsoft Word (.docx) documents.", "faqs": []
+    },
+    {
+      "slug": "word-to-pdf", "category": "Docs Converter", "partial": "doc_converter.html", "mode": "word-to-pdf", "accept": ".docx",
+      "name": "Word (.docx) to PDF", "h1": "Free Word (.docx) to PDF Converter",
+      "title": "Word to PDF Converter Online Free — DOCX to PDF",
+      "desc": "Edit and convert Microsoft Word (.docx) files into clean, printable PDF documents.", "faqs": []
+    },
+    {
+      "slug": "excel-to-word", "category": "Docs Converter", "partial": "doc_converter.html", "mode": "excel-to-word", "accept": ".xlsx,.xls,.csv",
+      "name": "Excel to Word (.docx)", "h1": "Free Excel (.xlsx) to Word (.docx) Table Converter",
+      "title": "Excel to Word Converter Free Online — XLSX to Editable DOCX Table",
+      "desc": "Convert Excel spreadsheets into styled, editable Microsoft Word (.docx) tables and edit cells before downloading.", "faqs": []
+    },
+    {
+      "slug": "word-to-excel", "category": "Docs Converter", "partial": "doc_converter.html", "mode": "word-to-excel", "accept": ".docx",
+      "name": "Word to Excel (.xlsx)", "h1": "Free Word (.docx) to Excel (.xlsx) Converter",
+      "title": "Word to Excel Converter Free Online — DOCX to XLSX Spreadsheet",
+      "desc": "Convert Word (.docx) documents and lists into clean, auto-sized Excel (.xlsx) spreadsheets.", "faqs": []
+    },
+    {
+      "slug": "excel-to-pdf", "category": "Docs Converter", "partial": "doc_converter.html", "mode": "excel-to-pdf", "accept": ".xlsx,.xls",
+      "name": "Excel to PDF", "h1": "Free Excel (.xlsx/.xls) to PDF Converter",
+      "title": "Excel to PDF Converter Online Free — XLSX to PDF",
+      "desc": "Convert Excel spreadsheets (.xlsx and .xls) into clean PDF tables instantaneously.", "faqs": []
+    },
+    {
+      "slug": "pdf-to-excel", "category": "Docs Converter", "partial": "doc_converter.html", "mode": "pdf-to-excel", "accept": ".pdf",
+      "name": "PDF to Excel (.xlsx)", "h1": "Free PDF to Excel (.xlsx) Converter",
+      "title": "PDF to Excel Converter Online Free — Extract PDF to XLSX",
+      "desc": "Extract rows and content from PDF files into auto-formatted Excel (.xlsx) spreadsheets.", "faqs": []
+    },
+    {
+      "slug": "txt-to-word", "category": "Docs Converter", "partial": "doc_converter.html", "mode": "txt-to-word", "accept": ".txt",
+      "name": "TXT to Word (.docx)", "h1": "Free TXT to Word (.docx) Converter",
+      "title": "TXT to Word Converter Free Online — Plain Text to DOCX",
+      "desc": "Convert any .txt text file into a styled, editable Microsoft Word .docx file.", "faqs": []
+    },
+    {
+      "slug": "word-to-txt", "category": "Docs Converter", "partial": "doc_converter.html", "mode": "word-to-txt", "accept": ".docx",
+      "name": "Word to TXT", "h1": "Free Word (.docx) to TXT Extractor",
+      "title": "Word to TXT Converter Online Free — DOCX to Plain Text",
+      "desc": "Extract and edit plain text from Microsoft Word (.docx) files instantaneously.", "faqs": []
+    },
+    {
+      "slug": "csv-to-pdf", "category": "Docs Converter", "partial": "doc_converter.html", "mode": "csv-to-pdf", "accept": ".csv",
+      "name": "CSV to PDF", "h1": "Free CSV to PDF Table Converter",
+      "title": "CSV to PDF Converter Free Online — Clean Spreadsheet Export",
+      "desc": "Turn any .csv file into a clean formatted PDF document in seconds.", "faqs": []
+    },
+    {
+      "slug": "csv-to-excel", "category": "Docs Converter", "partial": "doc_converter.html", "mode": "csv-to-excel", "accept": ".csv,.xlsx",
+      "name": "CSV ↔ Excel (.xlsx)", "h1": "Free CSV to Excel (.xlsx) & Excel to CSV Converter",
+      "title": "CSV to Excel & Excel to CSV Converter Free Online",
+      "desc": "Convert CSV files to Excel .xlsx or export Excel sheets to CSV instantaneously.", "faqs": []
+    },
+    {
+      "slug": "txt-to-pdf", "category": "Docs Converter", "partial": "doc_converter.html", "mode": "txt-to-pdf", "accept": ".txt",
+      "name": "TXT to PDF", "h1": "Free Plain Text (.txt) to PDF Converter",
+      "title": "TXT to PDF Converter Online Free — Text File to PDF",
+      "desc": "Convert any .txt text file into a clean downloadable PDF document.", "faqs": []
+    },
+    {
+      "slug": "pdf-to-txt", "category": "Docs Converter", "partial": "doc_converter.html", "mode": "pdf-to-txt", "accept": ".pdf",
+      "name": "PDF to TXT", "h1": "Free PDF to Plain Text (.txt) Extractor",
+      "title": "PDF to TXT Converter Free Online — Extract Text from PDF",
+      "desc": "Extract all text from any PDF document into a plain .txt file instantly.", "faqs": []
+    },
+    {
+      "slug": "pdf-to-images", "category": "PDF Suite", "partial": "doc_converter.html", "mode": "pdf-to-images", "accept": ".pdf",
+      "name": "PDF to PNG/JPG ZIP", "h1": "Free PDF to PNG Images Converter (ZIP)",
+      "title": "PDF to PNG & JPG Converter Free Online — High Resolution",
+      "desc": "Render every page of your PDF as crisp PNG images bundled in one ZIP file.", "faqs": []
+    },
+    {
+      "slug": "image-to-pdf", "category": "PDF Suite", "partial": "doc_converter.html", "mode": "image-to-pdf", "accept": ".png,.jpg,.jpeg,.webp",
+      "name": "Images to PDF", "h1": "Free JPG, PNG & WebP to PDF Converter",
+      "title": "Images to PDF Converter Free Online — Photos & Screenshots to PDF",
+      "desc": "Combine JPG, PNG, or WebP images into one clean PDF document instantly.", "faqs": []
+    }
+  ],
+  "legal": [
+    { "slug": "about", "h1": "About SlideDocPro", "title": "About Us — SlideDocPro", "desc": "Learn how SlideDocPro keeps document, slide, and image tools fast and private." },
+    { "slug": "privacy-policy", "h1": "Privacy Policy", "title": "Privacy Policy — SlideDocPro", "desc": "Read our privacy policy. All file conversions run locally inside your browser." },
+    { "slug": "terms", "h1": "Terms of Service", "title": "Terms of Service — SlideDocPro", "desc": "Terms and fair use rules for SlideDocPro online tools." },
+    { "slug": "contact", "h1": "Contact Us", "title": "Contact Us — SlideDocPro", "desc": "Contact SlideDocPro support or request a Pro key." }
+  ]
+}

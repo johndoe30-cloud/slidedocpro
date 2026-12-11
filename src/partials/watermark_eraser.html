@@ -1,0 +1,82 @@
+<section class="hero"><h1>{{ page.h1 }}</h1><p>{{ page.desc }}</p></section>
+<div class="card" style="max-width:860px; margin:0 auto;">
+  <div id="cv-status" style="font-size:0.85rem; color:var(--primary); font-weight:700; margin-bottom:10px;">⏳ Loading OpenCV WebAssembly engine...</div>
+  <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px;">
+    <label class="btn btn-primary">📁 Upload Image / Screenshot<input type="file" accept="image/*" class="hidden" onchange="loadEraserImage(this)" /></label>
+    <label style="font-size:0.85rem; font-weight:600;">Brush: <input id="brush-size" type="range" min="6" max="60" value="22" oninput="updateBrush(this.value)" /></label>
+    <button onclick="clearMask()" class="btn btn-secondary">Clear Brush</button>
+    <button id="erase-btn" onclick="runOpenCVErase()" class="btn btn-success" disabled>✨ Erase Marked Area</button>
+  </div>
+  <div style="position:relative; display:inline-block; max-width:100%; overflow:auto; border:1px solid var(--border); border-radius:12px; background:#f1f5f9;">
+    <canvas id="bg-photo-canvas" style="display:block; max-width:100%;"></canvas>
+    <div style="position:absolute; top:0; left:0;"><canvas id="mask-fabric-canvas"></canvas></div>
+  </div>
+  <div id="eraser-output" class="hidden" style="margin-top:20px; border-top:1px solid var(--border); padding-top:16px;">
+    <h3 style="font-weight:700; margin-bottom:10px;">Cleaned Result:</h3>
+    <canvas id="result-canvas" style="max-width:100%; border-radius:12px; border:1px solid var(--border);"></canvas>
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+      <button onclick="downloadCleaned(true)" class="btn btn-secondary">⬇ Download Free (With Watermark)</button>
+      <button onclick="window.DOCMASTER.openAdUnlockModal(() => downloadCleaned(false))" class="btn btn-primary">🔓 Watch Ad / Pro Key — Clean Download</button>
+    </div>
+  </div>
+</div>
+<script src="/assets/vendor/fabric.min.js" defer></script>
+<script src="/assets/vendor/opencv.js" defer></script>
+<script>
+  let fCanvas = null, origImg = new Image(), cvReady = false;
+  const waitCV = setInterval(() => { if (typeof cv !== "undefined" && cv.Mat) { cvReady = true; document.getElementById("cv-status").innerText = "✅ OpenCV Engine Ready"; clearInterval(waitCV); } }, 300);
+  function loadEraserImage(input) {
+    if (!input.files.length) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      origImg.onload = () => {
+        const scale = Math.min(origImg.naturalWidth, 780) / origImg.naturalWidth;
+        const dispW = Math.round(origImg.naturalWidth * scale), dispH = Math.round(origImg.naturalHeight * scale);
+        const bg = document.getElementById("bg-photo-canvas"); bg.width = dispW; bg.height = dispH;
+        bg.getContext("2d").drawImage(origImg, 0, 0, dispW, dispH);
+        if (fCanvas) fCanvas.dispose();
+        const mc = document.getElementById("mask-fabric-canvas"); mc.width = dispW; mc.height = dispH;
+        fCanvas = new fabric.Canvas("mask-fabric-canvas", { isDrawingMode: true, width: dispW, height: dispH });
+        fCanvas.freeDrawingBrush.color = "rgba(239, 68, 68, 0.65)";
+        fCanvas.freeDrawingBrush.width = Number(document.getElementById("brush-size").value);
+        document.getElementById("erase-btn").disabled = false;
+        document.getElementById("eraser-output").classList.add("hidden");
+      };
+      origImg.src = e.target.result;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+  function updateBrush(val) { if (fCanvas) fCanvas.freeDrawingBrush.width = Number(val); }
+  function clearMask() { if (fCanvas) fCanvas.clear(); }
+  function runOpenCVErase() {
+    if (!cvReady || !fCanvas) return alert("Wait 1 second for OpenCV to load.");
+    const w = origImg.naturalWidth, h = origImg.naturalHeight;
+    const srcC = document.createElement("canvas"); srcC.width = w; srcC.height = h; srcC.getContext("2d").drawImage(origImg, 0, 0, w, h);
+    const maskC = document.createElement("canvas"); maskC.width = w; maskC.height = h;
+    const mCtx = maskC.getContext("2d"); mCtx.fillStyle = "#000000"; mCtx.fillRect(0, 0, w, h); mCtx.drawImage(fCanvas.lowerCanvasEl, 0, 0, w, h);
+    const imgData = mCtx.getImageData(0, 0, w, h);
+    for (let i = 0; i < imgData.data.length; i += 4) { const val = (imgData.data[i] > 30 || imgData.data[i+1] > 30) ? 255 : 0; imgData.data[i] = imgData.data[i+1] = imgData.data[i+2] = val; imgData.data[i+3] = 255; }
+    mCtx.putImageData(imgData, 0, 0);
+    let srcRgba, srcRgb, maskRgba, maskGray, dst;
+    try {
+      srcRgba = cv.imread(srcC); srcRgb = new cv.Mat(); cv.cvtColor(srcRgba, srcRgb, cv.COLOR_RGBA2RGB);
+      maskRgba = cv.imread(maskC); maskGray = new cv.Mat(); cv.cvtColor(maskRgba, maskGray, cv.COLOR_RGBA2GRAY);
+      cv.threshold(maskGray, maskGray, 25, 255, cv.THRESH_BINARY);
+      dst = new cv.Mat(); cv.inpaint(srcRgb, maskGray, dst, 6, cv.INPAINT_TELEA);
+      cv.imshow("result-canvas", dst);
+      document.getElementById("eraser-output").classList.remove("hidden");
+    } finally { [srcRgba, srcRgb, maskRgba, maskGray, dst].forEach(m => m && m.delete()); }
+  }
+  function downloadCleaned(withWatermark) {
+    const out = document.getElementById("result-canvas"), exportC = document.createElement("canvas");
+    exportC.width = out.width; exportC.height = out.height;
+    const ctx = exportC.getContext("2d"); ctx.drawImage(out, 0, 0);
+    if (withWatermark) {
+      const fs = Math.max(16, Math.round(exportC.width * 0.03)); ctx.font = `bold ${fs}px sans-serif`;
+      ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.strokeStyle = "rgba(15,23,42,0.75)"; ctx.lineWidth = 3;
+      const txt = window.DOCMASTER.WATERMARK_TEXT, x = exportC.width - ctx.measureText(txt).width - 20, y = exportC.height - 20;
+      ctx.strokeText(txt, x, y); ctx.fillText(txt, x, y);
+    }
+    const a = document.createElement("a"); a.download = withWatermark ? "cleaned-watermarked.png" : "cleaned-pro.png"; a.href = exportC.toDataURL("image/png"); a.click();
+  }
+</script>

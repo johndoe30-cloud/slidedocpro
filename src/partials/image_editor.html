@@ -1,0 +1,38 @@
+<section class="hero"><h1>{{ page.h1 }}</h1><p>{{ page.desc }}</p></section>
+<div class="card" style="max-width:880px; margin:0 auto;">
+  <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+    <label class="btn btn-primary">📁 Open Screenshot / Photo<input type="file" accept="image/*" class="hidden" onchange="openEditorImg(this)" /></label>
+    <button onclick="addEditorText()" class="btn btn-secondary">+ Add Text</button>
+    <button onclick="addBlurBox()" class="btn btn-secondary">🕶️ Hide Area</button>
+    <button onclick="toggleDraw()" id="draw-btn" class="btn btn-secondary">✏️ Draw</button>
+    <button onclick="rotateImg()" class="btn btn-secondary">↻ Rotate 90°</button>
+    <select id="img-fmt" class="input" style="width:auto;"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select>
+    <button onclick="exportEditedImg()" class="btn btn-success">⬇ Export Image</button>
+  </div>
+  <div style="overflow:auto; border:1px solid var(--border); border-radius:12px; background:#f1f5f9; min-height:280px; display:flex; justify-content:center; align-items:center;"><canvas id="img-editor-canvas"></canvas></div>
+</div>
+<script src="/assets/vendor/fabric.min.js" defer></script>
+<script>
+  let edCanvas = null, bgImgObj = null;
+  function openEditorImg(input) {
+    if (!input.files.length) return;
+    const reader = new FileReader();
+    reader.onload = e => fabric.Image.fromURL(e.target.result, img => {
+      const scale = Math.min(800 / img.width, 1), w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+      if (edCanvas) edCanvas.dispose();
+      edCanvas = new fabric.Canvas("img-editor-canvas", { width: w, height: h });
+      img.scale(scale); edCanvas.setBackgroundImage(img, edCanvas.renderAll.bind(edCanvas)); bgImgObj = img;
+    });
+    reader.readAsDataURL(input.files[0]);
+  }
+  function addEditorText() { if (edCanvas) { const t = new fabric.IText("Edit Text", { left:60, top:60, fill:"#ef4444", fontSize:26, fontWeight:"bold" }); edCanvas.add(t).setActiveObject(t); } }
+  function addBlurBox() { if (edCanvas) { const b = new fabric.Rect({ left:80, top:80, width:160, height:40, fill:"#0f172a", rx:6, ry:6 }); edCanvas.add(b).setActiveObject(b); } }
+  function toggleDraw() { if (edCanvas) { edCanvas.isDrawingMode = !edCanvas.isDrawingMode; edCanvas.freeDrawingBrush.color = "#2563eb"; edCanvas.freeDrawingBrush.width = 4; document.getElementById("draw-btn").innerText = edCanvas.isDrawingMode ? "✏️ Drawing ON" : "✏️ Draw"; } }
+  function rotateImg() { if (edCanvas && bgImgObj) { bgImgObj.rotate((bgImgObj.angle || 0) + 90); bgImgObj.center(); edCanvas.renderAll(); } }
+  function exportEditedImg() {
+    if (!edCanvas) return;
+    const ext = document.getElementById("img-fmt").value.split("/")[1].replace("jpeg", "jpg");
+    const a = document.createElement("a"); a.download = `edited-slidedocpro.${ext}`;
+    a.href = edCanvas.toDataURL({ format: ext === "jpg" ? "jpeg" : ext, quality: 0.92 }); a.click();
+  }
+</script>

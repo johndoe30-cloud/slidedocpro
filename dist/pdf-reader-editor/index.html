@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Online PDF Reader & Editor — Open Large PDFs Instantly</title>
+  <meta name="description" content="Read, highlight, draw, and export large PDF files directly in your browser with zero upload delay." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://slidedocpro.pages.dev/pdf-reader-editor/" />
+  <meta property="og:title" content="Free Online PDF Reader & Editor — Open Large PDFs Instantly" />
+  <meta property="og:description" content="Read, highlight, draw, and export large PDF files directly in your browser with zero upload delay." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://slidedocpro.pages.dev/pdf-reader-editor/" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Fast Online PDF Reader, Highlighter & Signer",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Read, highlight, draw, and export large PDF files directly in your browser with zero upload delay."
+  }
+  </script>
+  
+  <script>
+    window.SITE_WORKER_API = "https://slidedocpro-api.mughalshahroz081.workers.dev/api/health";
+    window.SITE_WATERMARK = "SlideDocPro.com";
+  </script>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">SlideDocPro<span></span></a>
+      <nav class="nav-links">
+        <a href="/qr-code-scanner/">WiFi QR Scanner</a>
+        <a href="/watermark-remover/">Remove Watermark</a>
+        <a href="/ai-ppt-generator/">Prompt to PPTX</a>
+        <a href="/pdf-reader-editor/">PDF Reader</a>
+        <a href="/pdf-to-word/">All Converters</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <div class="ad-slot">Advertisement Space (AdSense Ready)</div>
+    <section class="hero"><h1>Fast Online PDF Reader, Highlighter & Signer</h1><p>Read, highlight, draw, and export large PDF files directly in your browser with zero upload delay.</p></section>
+<div class="card">
+  <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px;">
+    <label class="btn btn-primary">📄 Open PDF File<input type="file" accept=".pdf" class="hidden" onchange="openPdfReader(this)" /></label>
+    <button onclick="prevPage()" class="btn btn-secondary">◀ Prev</button>
+    <span id="page-info" style="font-weight:700; font-size:0.9rem;">Page 0 / 0</span>
+    <button onclick="nextPage()" class="btn btn-secondary">Next ▶</button>
+    <button onclick="toggleHighlight()" class="btn btn-secondary">🖍️ Highlight / Sign</button>
+    <button onclick="saveAnnotatedPage()" class="btn btn-success">⬇ Save Page as PDF</button>
+  </div>
+  <div style="position:relative; overflow:auto; border:1px solid var(--border); border-radius:12px; background:#e2e8f0; min-height:360px; text-align:center; padding:12px;">
+    <div style="position:relative; display:inline-block;">
+      <canvas id="pdf-render-canvas" style="background:#fff; box-shadow:0 4px 12px rgba(0,0,0,0.1);"></canvas>
+      <div style="position:absolute; top:0; left:0;"><canvas id="pdf-draw-canvas"></canvas></div>
+    </div>
+  </div>
+</div>
+<script src="/assets/vendor/pdf.min.js" defer></script>
+<script src="/assets/vendor/fabric.min.js" defer></script>
+<script src="/assets/vendor/jspdf.umd.min.js" defer></script>
+<script>
+  let pdfDoc = null, currentPage = 1, pdfOverlay = null;
+  async function openPdfReader(input) {
+    if (!input.files.length) return;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "/assets/vendor/pdf.worker.min.js";
+    pdfDoc = await pdfjsLib.getDocument({ data: await input.files[0].arrayBuffer() }).promise;
+    currentPage = 1; renderPdfPage();
+  }
+  async function renderPdfPage() {
+    if (!pdfDoc) return;
+    const page = await pdfDoc.getPage(currentPage), vp = page.getViewport({ scale: 1.4 });
+    const c = document.getElementById("pdf-render-canvas"); c.width = vp.width; c.height = vp.height;
+    await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+    if (pdfOverlay) pdfOverlay.dispose();
+    const dc = document.getElementById("pdf-draw-canvas"); dc.width = vp.width; dc.height = vp.height;
+    pdfOverlay = new fabric.Canvas("pdf-draw-canvas", { width: vp.width, height: vp.height, isDrawingMode: false });
+    document.getElementById("page-info").innerText = `Page ${currentPage} / ${pdfDoc.numPages}`;
+  }
+  function prevPage() { if (pdfDoc && currentPage > 1) { currentPage--; renderPdfPage(); } }
+  function nextPage() { if (pdfDoc && currentPage < pdfDoc.numPages) { currentPage++; renderPdfPage(); } }
+  function toggleHighlight() { if (pdfOverlay) { pdfOverlay.isDrawingMode = !pdfOverlay.isDrawingMode; pdfOverlay.freeDrawingBrush.color = "rgba(250, 204, 21, 0.45)"; pdfOverlay.freeDrawingBrush.width = 18; } }
+  function saveAnnotatedPage() {
+    const base = document.getElementById("pdf-render-canvas"); if (!base.width) return;
+    const m = document.createElement("canvas"); m.width = base.width; m.height = base.height;
+    const ctx = m.getContext("2d"); ctx.drawImage(base, 0, 0); if (pdfOverlay) ctx.drawImage(pdfOverlay.lowerCanvasEl, 0, 0);
+    const { jsPDF } = window.jspdf, pdf = new jsPDF({ orientation: m.width > m.height ? "l" : "p", unit: "px", format: [m.width, m.height] });
+    pdf.addImage(m.toDataURL("image/png"), "PNG", 0, 0, m.width, m.height); pdf.save(`annotated-page-${currentPage}.pdf`);
+  }
+</script>
+    
+    <section style="margin-top:44px;">
+      <h2 style="font-size:1.25rem; font-weight:800; margin-bottom:14px;">Explore More Free Tools</h2>
+      <div class="grid">
+        
+        
+        <a href="/ai-ppt-generator/" class="tool-card">
+          <span class="badge">Presentation</span>
+          <h2>Pro PPTX Slide Generator</h2>
+          <p>Create real editable PowerPoint (.pptx) decks with charts, stat cards, tables, custom...</p>
+        </a>
+        
+        
+        
+        <a href="/word-generator/" class="tool-card">
+          <span class="badge">Docs Converter</span>
+          <h2>Word (.docx) Generator</h2>
+          <p>Write or paste formatted content with headings and bullet points and export a clean s...</p>
+        </a>
+        
+        
+        
+        <a href="/excel-generator/" class="tool-card">
+          <span class="badge">Docs Converter</span>
+          <h2>Excel (.xlsx) Generator</h2>
+          <p>Enter or paste rows and columns directly in your browser and export an auto-formatted...</p>
+        </a>
+        
+        
+        
+        <a href="/pdf-generator/" class="tool-card">
+          <span class="badge">PDF Suite</span>
+          <h2>PDF Document Generator</h2>
+          <p>Type or paste any text and generate a clean, numbered, professionally formatted PDF f...</p>
+        </a>
+        
+        
+      </div>
+    </section>
+    
+    
+  </main>
+  <div id="ad-unlock-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="font-size:1.2rem; font-weight:800; margin-bottom:8px;">Unlock Clean Export (No Watermark)</h3>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">Watch a short rewarded ad OR enter your Pro Key to download without SlideDocPro.com watermark.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button id="watch-ad-btn" onclick="triggerRewardedAdFlow()" class="btn btn-primary">▶ Watch Short Ad to Unlock Free</button>
+        <div style="text-align:center; font-size:0.8rem; color:var(--muted);">— OR —</div>
+        <input id="pro-key-input" type="text" class="input" placeholder="Enter Pro License Key" />
+        <button onclick="unlockWithProKey()" class="btn btn-success">Verify Pro Key & Download</button>
+        <button onclick="document.getElementById('ad-unlock-modal').classList.add('hidden')" class="btn btn-secondary">Cancel</button>
+      </div>
+      <p id="unlock-status" style="margin-top:10px; font-size:0.85rem; color:#dc2626;"></p>
+    </div>
+  </div>
+  <footer>
+    <div class="container footer-flex">
+      <p>© 2026 SlideDocPro — Free Browser-Based Document, Slide, Image & QR Studio.</p>
+      <div class="footer-links">
+        <a href="/about/">About</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a><a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/js/app-core.js"></script>
+  <script>
+    async function triggerRewardedAdFlow() {
+      const btn = document.getElementById("watch-ad-btn"), status = document.getElementById("unlock-status");
+      status.innerText = ""; btn.disabled = true;
+      let sec = 5;
+      const timer = setInterval(async () => {
+        btn.innerText = `Verifying Ad (${sec}s)...`; sec--;
+        if (sec < 0) {
+          clearInterval(timer);
+          try {
+            await window.DOCMASTER.requestUnlock({ adSessionId: "ad_" + Date.now() });
+            const ok = await window.DOCMASTER.verifyCleanExport();
+            document.getElementById("ad-unlock-modal").classList.add("hidden");
+            if (ok && window._pendingCleanExport) window._pendingCleanExport();
+          } catch (e) { status.innerText = e.message; }
+          finally { btn.disabled = false; btn.innerText = "▶ Watch Short Ad to Unlock Free"; }
+        }
+      }, 1000);
+    }
+    async function unlockWithProKey() {
+      const key = document.getElementById("pro-key-input").value.trim(), status = document.getElementById("unlock-status");
+      try {
+        await window.DOCMASTER.requestUnlock({ proKey: key });
+        const ok = await window.DOCMASTER.verifyCleanExport();
+        document.getElementById("ad-unlock-modal").classList.add("hidden");
+        if (ok && window._pendingCleanExport) window._pendingCleanExport();
+      } catch (e) { status.innerText = e.message; }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<section class="hero"><h1>{{ page.h1 }}</h1><p>{{ page.desc }}</p></section>
+<div class="card" style="max-width:800px; margin:0 auto;">
+  {% if page.slug == "privacy-policy" %}
+    <p>All QR scanning, PDF processing, document conversion, and image editing run locally inside your browser. Your files are never permanently stored on our servers. Third-party advertising partners (such as Google AdSense) may use cookies to serve relevant ads.</p>
+  {% elif page.slug == "terms" %}
+    <p>All tools on {{ site.name }} are provided as-is for lawful personal, educational, and business use. Do not process copyrighted material without permission.</p>
+  {% elif page.slug == "contact" %}
+    <p>Need help or want a Pro license key? Email us directly at: <strong>{{ site.email }}</strong></p>
+  {% else %}
+    <p>{{ site.name }} provides fast, free, privacy-first browser tools for documents, presentations, images, and QR codes.</p>
+  {% endif %}
+</div>

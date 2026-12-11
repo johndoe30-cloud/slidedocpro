@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create & Export Excel (.xlsx) Spreadsheets Online Free — SlideDocPro</title>
+  <meta name="description" content="Enter or paste rows and columns directly in your browser and export an auto-formatted Excel (.xlsx) spreadsheet." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://slidedocpro.pages.dev/excel-generator/" />
+  <meta property="og:title" content="Create & Export Excel (.xlsx) Spreadsheets Online Free — SlideDocPro" />
+  <meta property="og:description" content="Enter or paste rows and columns directly in your browser and export an auto-formatted Excel (.xlsx) spreadsheet." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://slidedocpro.pages.dev/excel-generator/" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Online Excel (.xlsx) Spreadsheet Generator & Editor",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Enter or paste rows and columns directly in your browser and export an auto-formatted Excel (.xlsx) spreadsheet."
+  }
+  </script>
+  
+  <script>
+    window.SITE_WORKER_API = "https://slidedocpro-api.mughalshahroz081.workers.dev/api/health";
+    window.SITE_WATERMARK = "SlideDocPro.com";
+  </script>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">SlideDocPro<span></span></a>
+      <nav class="nav-links">
+        <a href="/qr-code-scanner/">WiFi QR Scanner</a>
+        <a href="/watermark-remover/">Remove Watermark</a>
+        <a href="/ai-ppt-generator/">Prompt to PPTX</a>
+        <a href="/pdf-reader-editor/">PDF Reader</a>
+        <a href="/pdf-to-word/">All Converters</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <div class="ad-slot">Advertisement Space (AdSense Ready)</div>
+    <section class="hero"><h1>Free Online Excel (.xlsx) Spreadsheet Generator & Editor</h1><p>Enter or paste rows and columns directly in your browser and export an auto-formatted Excel (.xlsx) spreadsheet.</p></section>
+<div class="card" style="max-width:820px; margin:0 auto;">
+  
+    <div style="margin-bottom:14px;">
+      <label style="font-weight:700; display:block; margin-bottom:6px;">Document Title</label>
+      <input id="doc-title" class="input" value="SlideDocPro Professional Report" />
+    </div>
+    <div style="margin-bottom:14px;">
+      <label style="font-weight:700; display:block; margin-bottom:6px;">
+        Enter Rows & Columns (Comma-separated CSV format)
+      </label>
+      <textarea id="live-edit-box" rows="9" class="input" style="font-family:monospace; font-size:0.88rem;">Item,Category,Quantity,Price
+Laptop,Electronics,5,850
+Printer,Office,2,240
+Paper Pack,Supplies,20,12</textarea>
+    </div>
+  
+
+  <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+    <button onclick="runConversion('excel-gen', true)" class="btn btn-secondary" style="flex:1;">⚡ Generate / Convert Free (Watermarked)</button>
+    <button onclick="window.DOCMASTER.openAdUnlockModal(() => runConversion('excel-gen', false))" class="btn btn-primary" style="flex:1;">🔓 Watch Ad / Pro — Clean Export</button>
+  </div>
+  <p id="conv-status" style="margin-top:12px; font-size:0.9rem; color:var(--muted); text-align:center;"></p>
+</div>
+
+<script src="/assets/vendor/pdf.min.js" defer></script>
+<script src="/assets/vendor/xlsx.full.min.js" defer></script>
+<script src="/assets/vendor/mammoth.browser.min.js" defer></script>
+<script src="/assets/vendor/docx.iife.js" defer></script>
+<script src="/assets/vendor/jspdf.umd.min.js" defer></script>
+<script src="/assets/vendor/jszip.min.js" defer></script>
+<script>
+  let maxPdfImgs = 3;
+  function saveBlob(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); }
+
+  function styledPdfBlob(title, text, withWatermark) {
+    const { jsPDF } = window.jspdf, doc = new jsPDF();
+    doc.setFillColor(37, 99, 235); doc.rect(0, 0, 210, 18, "F");
+    doc.setTextColor(255, 255, 255); doc.setFontSize(13); doc.text(title || "SlideDocPro Document", 14, 12);
+    doc.setTextColor(15, 23, 42);
+    let y = 28;
+    (text || "").split("\n").forEach(rawLine => {
+      const isH = rawLine.trim().startsWith("#");
+      const clean = rawLine.replace(/^#+\s*/, "");
+      doc.setFont("helvetica", isH ? "bold" : "normal");
+      doc.setFontSize(isH ? 13 : 10.5);
+      const wrapped = doc.splitTextToSize(clean || " ", 180);
+      wrapped.forEach(w => { if (y > 275) { doc.addPage(); y = 20; } doc.text(w, 14, y); y += isH ? 7.5 : 6; });
+      if (isH) y += 2;
+    });
+    const total = doc.getNumberOfPages();
+    for (let i = 1; i <= total; i++) {
+      doc.setPage(i); doc.setFontSize(8.5); doc.setTextColor(140);
+      doc.text(`Page ${i} of ${total}` + (withWatermark ? `  •  ${window.DOCMASTER.WATERMARK_TEXT}` : ""), 14, 290);
+    }
+    return doc.output("blob");
+  }
+
+  function autoFitExcel(rows, sheetName, fileName) {
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    const colWidths = (rows[0] || []).map((_, cIdx) => ({ wch: Math.min(45, Math.max(12, ...rows.map(r => String(r[cIdx] || "").length + 3))) }));
+    ws["!cols"] = colWidths;
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, sheetName); XLSX.writeFile(wb, fileName);
+  }
+
+  async function extractPdfLines(file) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "/assets/vendor/pdf.worker.min.js";
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, allPages = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const p = await pdf.getPage(i), tc = await p.getTextContent();
+      let lastY = null, lines = [], cur = "";
+      tc.items.forEach(it => {
+        const y = Math.round(it.transform[5]);
+        if (lastY !== null && Math.abs(y - lastY) > 6) { if (cur.trim()) lines.push(cur.trim()); cur = it.str; }
+        else cur += (cur ? " " : "") + it.str;
+        lastY = y;
+      });
+      if (cur.trim()) lines.push(cur.trim());
+      allPages.push(lines.join("\n"));
+    }
+    return { pdf, allPages };
+  }
+
+  async function previewForEdit(input, mode) {
+    if (mode === "image-to-pdf" && input.files.length > maxPdfImgs) {
+      alert(`Free limit is ${maxPdfImgs} images. Click 'Unlock Up to 25 Images' or pick fewer files.`);
+      input.value = ""; return;
+    }
+    document.getElementById("conv-filename").innerText = `${input.files.length} file(s) ready`;
+    if (!input.files.length) return;
+    const f = input.files[0], wrap = document.getElementById("live-edit-wrap"), box = document.getElementById("live-edit-box");
+    try {
+      if (["txt-to-pdf", "txt-to-word"].includes(mode)) { box.value = await f.text(); wrap.classList.remove("hidden"); }
+      else if (["word-to-pdf", "word-to-excel", "word-to-txt"].includes(mode)) { box.value = (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value; wrap.classList.remove("hidden"); }
+      else if (["excel-to-pdf", "excel-to-word", "csv-to-pdf"].includes(mode)) { const wb = XLSX.read(await f.arrayBuffer(), { type: "array" }); box.value = XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]); wrap.classList.remove("hidden"); }
+      else { wrap.classList.add("hidden"); }
+    } catch { wrap.classList.add("hidden"); }
+  }
+
+  async function buildProWord(title, text, withWatermark, filename) {
+    const { Document, Packer, Paragraph, TextRun } = window.docx;
+    const children = [];
+    if (title) children.push(new Paragraph({ children: [new TextRun({ text: title, bold: true, size: 32, color: "1D4ED8" })], spacing: { after: 200 } }));
+    text.split("\n").forEach(raw => {
+      const isH = raw.trim().startsWith("#");
+      const clean = raw.replace(/^#+\s*/, "");
+      children.push(new Paragraph({
+        children: [new TextRun({ text: clean, bold: isH, size: isH ? 26 : 22, color: isH ? "0F172A" : "334155" })],
+        spacing: { after: isH ? 140 : 90 }
+      }));
+    });
+    if (withWatermark) children.push(new Paragraph({ children: [new TextRun({ text: `Generated via ${window.DOCMASTER.WATERMARK_TEXT}`, italics: true, size: 18, color: "94A3B8" })] }));
+    saveBlob(await Packer.toBlob(new Document({ sections: [{ children }] })), filename);
+  }
+
+  async function runConversion(mode, withWatermark) {
+    const input = document.getElementById("conv-file");
+    const status = document.getElementById("conv-status");
+    const boxEl = document.getElementById("live-edit-box");
+    const editedText = boxEl ? boxEl.value : "";
+    const docTitle = document.getElementById("doc-title")?.value?.trim() || "SlideDocPro Document";
+    const file = input?.files?.[0];
+
+    if (!["word-gen", "excel-gen", "pdf-gen"].includes(mode) && !file && !editedText.trim()) return alert("Please select a file first.");
+    status.innerText = "⏳ Generating professional output...";
+
+    try {
+      if (mode === "word-gen") await buildProWord(docTitle, editedText, withWatermark, "document-slidedocpro.docx");
+      else if (mode === "excel-gen") { const rows = editedText.trim().split("\n").map(r => r.split(",").map(c => c.trim())); autoFitExcel(rows, "Sheet1", "spreadsheet-slidedocpro.xlsx"); }
+      else if (mode === "pdf-gen") saveBlob(styledPdfBlob(docTitle, editedText, withWatermark), "document-slidedocpro.pdf");
+      else if (mode === "txt-to-pdf") saveBlob(styledPdfBlob(file?.name || "Text Document", editedText || await file.text(), withWatermark), "converted.pdf");
+      else if (mode === "txt-to-word") await buildProWord(file?.name.replace(/\.txt$/i, ""), editedText || await file.text(), withWatermark, "converted.docx");
+      else if (mode === "word-to-txt") saveBlob(new Blob([editedText || (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value], {type:"text/plain"}), "extracted.txt");
+      else if (mode === "word-to-excel") {
+        const txt = editedText || (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
+        const rows = txt.split("\n").filter(l => l.trim()).map(l => l.includes("|") ? l.split("|").map(c=>c.trim()) : l.split(/\t|,/));
+        autoFitExcel(rows, "WordData", "word-to-excel.xlsx");
+      } else if (mode === "excel-to-word") {
+        const csvText = editedText || XLSX.utils.sheet_to_csv(XLSX.read(await file.arrayBuffer(), { type: "array" }).Sheets[XLSX.read(await file.arrayBuffer(), { type: "array" }).SheetNames[0]]);
+        const rows = csvText.trim().split("\n").map(r => r.split(","));
+        const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType } = window.docx;
+        const table = new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: rows.map((r, rIdx) => new TableRow({
+            children: r.map(cell => new TableCell({
+              shading: rIdx === 0 ? { fill: "2563EB" } : undefined,
+              children: [new Paragraph({ children: [new TextRun({ text: cell.trim(), bold: rIdx === 0, color: rIdx === 0 ? "FFFFFF" : "0F172A", size: 20 })] })]
+            }))
+          }))
+        });
+        const children = [table];
+        if (withWatermark) children.push(new Paragraph({ children: [new TextRun({ text: `Exported via ${window.DOCMASTER.WATERMARK_TEXT}`, size: 18, color: "94A3B8" })] }));
+        saveBlob(await Packer.toBlob(new Document({ sections: [{ children }] })), "excel-to-word.docx");
+      }
+      else if (mode === "pdf-to-txt") { const { allPages } = await extractPdfLines(file); saveBlob(new Blob([allPages.join("\n\n")], {type:"text/plain"}), "extracted.txt"); }
+      else if (mode === "pdf-to-word") { const { allPages } = await extractPdfLines(file); await buildProWord(file.name.replace(/\.pdf$/i,""), allPages.join("\n\n"), withWatermark, "converted.docx"); }
+      else if (mode === "word-to-pdf") saveBlob(styledPdfBlob(file.name, editedText || (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value, withWatermark), "word-converted.pdf");
+      else if (mode === "excel-to-pdf" || mode === "csv-to-pdf") saveBlob(styledPdfBlob(file.name, (editedText || XLSX.utils.sheet_to_csv(XLSX.read(await file.arrayBuffer(),{type:"array"}).Sheets[XLSX.read(await file.arrayBuffer(),{type:"array"}).SheetNames[0]])).replace(/,/g,"  |  "), withWatermark), "sheet-converted.pdf");
+      else if (mode === "pdf-to-excel") { const { allPages } = await extractPdfLines(file), rows = [["Page","Content"]]; allPages.forEach((p,i)=>rows.push([i+1,p])); autoFitExcel(rows, "PDF_Data", "extracted.xlsx"); }
+      else if (mode === "csv-to-excel") { const wb = XLSX.read(await file.arrayBuffer(), {type:"array"}); if (file.name.toLowerCase().endsWith(".csv")) XLSX.writeFile(wb,"converted.xlsx"); else saveBlob(new Blob([XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]])], {type:"text/csv"}), "converted.csv"); }
+      else if (mode === "pptx-to-pdf") {
+        const zip = await JSZip.loadAsync(await file.arrayBuffer()), sfs = Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort();
+        let text = ""; for (const sf of sfs) { const doc = new DOMParser().parseFromString(await zip.files[sf].async("string"),"application/xml"); text += `\n# ${sf.split("/").pop()}\n` + Array.from(doc.getElementsByTagName("a:t")).map(n=>n.textContent).join(" ") + "\n"; }
+        saveBlob(styledPdfBlob(file.name, text, withWatermark), "slides.pdf");
+      } else if (mode === "pdf-to-images") {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "/assets/vendor/pdf.worker.min.js";
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, zip = new JSZip();
+        for (let i=1; i<=pdf.numPages; i++) { const p = await pdf.getPage(i), vp = p.getViewport({scale:1.5}), c = document.createElement("canvas"); c.width=vp.width; c.height=vp.height; await p.render({canvasContext:c.getContext("2d"),viewport:vp}).promise; zip.file(`page_${i}.png`, c.toDataURL("image/png").split(",")[1], {base64:true}); }
+        saveBlob(await zip.generateAsync({type:"blob"}), "pdf-pages.zip");
+      } else if (mode === "image-to-pdf") {
+        const { jsPDF } = window.jspdf, doc = new jsPDF();
+        for (let i=0; i<input.files.length; i++) {
+          const url = await new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(input.files[i]); });
+          const props = doc.getImageProperties(url), pw = doc.internal.pageSize.getWidth() - 20, ih = (props.height * pw) / props.width;
+          if (i>0) doc.addPage(); doc.addImage(url, props.fileType || "PNG", 10, 10, pw, Math.min(ih, 275));
+        }
+        saveBlob(doc.output("blob"), "images-to-pdf.pdf");
+      }
+      status.innerText = "✅ Done! Your file is downloading.";
+    } catch (e) { status.innerText = "❌ Error: " + e.message; }
+  }
+</script>
+    
+    <section style="margin-top:44px;">
+      <h2 style="font-size:1.25rem; font-weight:800; margin-bottom:14px;">Explore More Free Tools</h2>
+      <div class="grid">
+        
+        
+        <a href="/ai-ppt-generator/" class="tool-card">
+          <span class="badge">Presentation</span>
+          <h2>Pro PPTX Slide Generator</h2>
+          <p>Create real editable PowerPoint (.pptx) decks with charts, stat cards, tables, custom...</p>
+        </a>
+        
+        
+        
+        <a href="/word-generator/" class="tool-card">
+          <span class="badge">Docs Converter</span>
+          <h2>Word (.docx) Generator</h2>
+          <p>Write or paste formatted content with headings and bullet points and export a clean s...</p>
+        </a>
+        
+        
+        
+        
+        
+        <a href="/pdf-generator/" class="tool-card">
+          <span class="badge">PDF Suite</span>
+          <h2>PDF Document Generator</h2>
+          <p>Type or paste any text and generate a clean, numbered, professionally formatted PDF f...</p>
+        </a>
+        
+        
+      </div>
+    </section>
+    
+    
+  </main>
+  <div id="ad-unlock-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="font-size:1.2rem; font-weight:800; margin-bottom:8px;">Unlock Clean Export (No Watermark)</h3>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">Watch a short rewarded ad OR enter your Pro Key to download without SlideDocPro.com watermark.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button id="watch-ad-btn" onclick="triggerRewardedAdFlow()" class="btn btn-primary">▶ Watch Short Ad to Unlock Free</button>
+        <div style="text-align:center; font-size:0.8rem; color:var(--muted);">— OR —</div>
+        <input id="pro-key-input" type="text" class="input" placeholder="Enter Pro License Key" />
+        <button onclick="unlockWithProKey()" class="btn btn-success">Verify Pro Key & Download</button>
+        <button onclick="document.getElementById('ad-unlock-modal').classList.add('hidden')" class="btn btn-secondary">Cancel</button>
+      </div>
+      <p id="unlock-status" style="margin-top:10px; font-size:0.85rem; color:#dc2626;"></p>
+    </div>
+  </div>
+  <footer>
+    <div class="container footer-flex">
+      <p>© 2026 SlideDocPro — Free Browser-Based Document, Slide, Image & QR Studio.</p>
+      <div class="footer-links">
+        <a href="/about/">About</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a><a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/js/app-core.js"></script>
+  <script>
+    async function triggerRewardedAdFlow() {
+      const btn = document.getElementById("watch-ad-btn"), status = document.getElementById("unlock-status");
+      status.innerText = ""; btn.disabled = true;
+      let sec = 5;
+      const timer = setInterval(async () => {
+        btn.innerText = `Verifying Ad (${sec}s)...`; sec--;
+        if (sec < 0) {
+          clearInterval(timer);
+          try {
+            await window.DOCMASTER.requestUnlock({ adSessionId: "ad_" + Date.now() });
+            const ok = await window.DOCMASTER.verifyCleanExport();
+            document.getElementById("ad-unlock-modal").classList.add("hidden");
+            if (ok && window._pendingCleanExport) window._pendingCleanExport();
+          } catch (e) { status.innerText = e.message; }
+          finally { btn.disabled = false; btn.innerText = "▶ Watch Short Ad to Unlock Free"; }
+        }
+      }, 1000);
+    }
+    async function unlockWithProKey() {
+      const key = document.getElementById("pro-key-input").value.trim(), status = document.getElementById("unlock-status");
+      try {
+        await window.DOCMASTER.requestUnlock({ proKey: key });
+        const ok = await window.DOCMASTER.verifyCleanExport();
+        document.getElementById("ad-unlock-modal").classList.add("hidden");
+        if (ok && window._pendingCleanExport) window._pendingCleanExport();
+      } catch (e) { status.innerText = e.message; }
+    }
+  </script>
+</body>
+</html>
