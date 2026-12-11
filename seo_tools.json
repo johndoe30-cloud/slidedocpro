@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "SlideDocPro",
-    "domain": "https://slidedocpro.pages.dev",
+    "domain": "https://slidedocpros.johndoe3009200910.workers.dev",
     "worker_api": "https://slidedocpro-api.mughalshahroz081.workers.dev/api/health",
     "email": "johndoe3009200910@gmail.com",
     "watermark_text": "SlideDocPro.com"
