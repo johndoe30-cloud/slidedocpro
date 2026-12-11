@@ -18,7 +18,8 @@ def main():
 
     if (SRC / "_headers").exists():
         shutil.copy(SRC / "_headers", DIST / "_headers")
-        for gf in SRC.glob("google*.html"):
+
+    for gf in SRC.glob("google*.html"):
         shutil.copy(gf, DIST / gf.name)
 
     env = Environment(loader=FileSystemLoader(str(SRC)))
